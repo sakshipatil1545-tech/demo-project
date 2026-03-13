@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · store locator (vertical nav + working buttons)</title>
+    <!-- Tailwind + Bootstrap Icons + Inter font (same as dashboard) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        /* nav item styling (identical to dashboard) */
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        /* store card hover */
+        .store-card { transition: all 0.2s; }
+        .store-card:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05); }
+        /* map placeholder simulation */
+        .map-placeholder { background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%); }
+    </style>
+</head>
+<body>
+
+    <!-- flex container: vertical navbar + store locator content -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR (identical to dashboard) ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <!-- logo -->
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+
+            <!-- user profile -->
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+
+            <!-- navigation links — STORE LOCATOR is active -->
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-speedometer2 text-lg"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-box-seam text-lg"></i>
+                    <span class="text-sm">Catalog</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-tag-fill text-lg"></i>
+                    <span class="text-sm">Hot Deals</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-card-checklist text-lg"></i>
+                    <span class="text-sm">Shopping List</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active">
+                    <i class="bi bi-geo-alt-fill text-lg text-emerald-600"></i>
+                    <span class="text-sm font-medium">Store Locator</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-fire text-lg"></i>
+                    <span class="text-sm">Trending</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-calendar-week text-lg"></i>
+                    <span class="text-sm">Meal Planner</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-award-fill text-lg"></i>
+                    <span class="text-sm">Rewards</span>
+                </a>
+            </nav>
+
+            <!-- sidebar ad (consistent) -->
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-sky-100 to-indigo-100 p-4 rounded-2xl border border-sky-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-sky-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-sky-800">new store opening</p>
+                    <p class="text-sm font-medium text-sky-900">Westside market · 10% off grand opening</p>
+                    <button class="mt-3 bg-white text-sky-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm hover:bg-sky-50" id="sidebarAdBtn">get directions</button>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · store locator</p>
+        </aside>
+
+        <!-- ========== MAIN STORE LOCATOR CONTENT ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar with search and cart (matches dashboard) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800"><i class="bi bi-geo-alt-fill mr-2 text-sky-600"></i>store locator</h2>
+                    <span class="bg-sky-100 text-sky-600 text-xs px-3 py-1 rounded-full" id="storeCount">6 stores near you</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Search city or zip..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-200" id="locationSearch">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <i class="bi bi-cart3 text-gray-600 text-xl relative">
+                        <span class="absolute -top-2 -right-3 bg-rose-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" id="cartCount">0</span>
+                    </i>
+                </div>
+            </div>
+
+            <!-- ===== MAP & ADVERTISEMENT BANNER (store related) ===== -->
+            <div class="mb-7 grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- simulated map (placeholder) -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-200 p-1 h-64 relative overflow-hidden map-placeholder">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="bi bi-map text-5xl text-sky-600 opacity-50"></i>
+                            <p class="text-sm text-gray-600 mt-2">interactive map</p>
+                            <p class="text-xs text-gray-400">📍 your location · 6 stores nearby</p>
+                        </div>
+                    </div>
+                    <!-- mock store pins (static) -->
+                    <div class="absolute top-1/4 left-1/3 w-3 h-3 bg-rose-500 rounded-full animate-pulse"></div>
+                    <div class="absolute top-2/3 left-1/2 w-3 h-3 bg-emerald-500 rounded-full"></div>
+                    <div class="absolute top-1/2 left-2/3 w-3 h-3 bg-amber-500 rounded-full"></div>
+                </div>
+
+                <!-- store info / ad panel -->
+                <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-2xl shadow-md p-5 text-white flex flex-col justify-between">
+                    <div>
+                        <i class="bi bi-tag-fill text-3xl opacity-80"></i>
+                        <p class="text-xl font-bold mt-2">flash in-store deal</p>
+                        <p class="text-sm text-white/90">20% off all organic produce when you visit today</p>
+                    </div>
+                    <button class="bg-white text-sky-700 px-4 py-2 rounded-full text-sm font-medium self-start mt-4 hover:shadow-lg transition" id="mapAdBtn">find nearest store</button>
+                </div>
+            </div>
+
+            <!-- ===== FILTER / SORT BUTTONS (working) ===== -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex gap-2 flex-wrap">
+                    <button class="filter-btn active-filter bg-sky-600 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center gap-1" data-filter="all"><i class="bi bi-shop"></i> all stores</button>
+                    <button class="filter-btn bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-1 hover:bg-gray-50" data-filter="open"><i class="bi bi-door-open"></i> open now</button>
+                    <button class="filter-btn bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-1 hover:bg-gray-50" data-filter="pickup"><i class="bi bi-bag-check"></i> pickup today</button>
+                    <button class="filter-btn bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-1 hover:bg-gray-50" data-filter="delivery"><i class="bi bi-truck"></i> delivery</button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="bg-amber-50 text-amber-700 px-3 py-2 rounded-full text-sm border border-amber-200 flex items-center gap-1 hover:bg-amber-100" id="useMyLocationBtn"><i class="bi bi-crosshair"></i> use my location</button>
+                </div>
+            </div>
+
+            <!-- ===== STORE LISTING (dynamic cards) ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="storesContainer">
+                <!-- stores will be injected via javascript -->
+            </div>
+
+            <!-- ===== BOTTOM ADVERTISEMENT ===== -->
+            <div class="mt-8 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-gem text-2xl text-emerald-500"></i>
+                    <span class="text-sm font-medium text-gray-700">exclusive: get $10 off your first in-store pickup · <span class="text-emerald-600">code: PICKUP10</span></span>
+                </div>
+                <span class="bg-emerald-600 text-white text-xs px-4 py-2 rounded-full cursor-pointer hover:bg-emerald-700 transition" id="copyPickupCode">copy code</span>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- STORE DATA ----------
+            const stores = [
+                { 
+                    id: 's1', 
+                    name: 'Downtown Market', 
+                    address: '123 Main St, Downtown', 
+                    distance: 0.8, 
+                    hours: '7am - 10pm', 
+                    status: 'open', 
+                    services: ['pickup', 'delivery'],
+                    phone: '(555) 123-4567',
+                    openNow: true
+                },
+                { 
+                    id: 's2', 
+                    name: 'Westside Grocery', 
+                    address: '456 Oak Ave, Westside', 
+                    distance: 1.2, 
+                    hours: '8am - 9pm', 
+                    status: 'open', 
+                    services: ['pickup'],
+                    phone: '(555) 234-5678',
+                    openNow: true
+                },
+                { 
+                    id: 's3', 
+                    name: 'Eastside Fresh', 
+                    address: '789 Pine Rd, Eastside', 
+                    distance: 2.1, 
+                    hours: '6am - 11pm', 
+                    status: 'open', 
+                    services: ['delivery', 'pickup'],
+                    phone: '(555) 345-6789',
+                    openNow: true
+                },
+                { 
+                    id: 's4', 
+                    name: 'Northgate Express', 
+                    address: '321 Cedar Ln, Northgate', 
+                    distance: 0.3, 
+                    hours: '24 hours', 
+                    status: 'open', 
+                    services: ['pickup'],
+                    phone: '(555) 456-7890',
+                    openNow: true
+                },
+                { 
+                    id: 's5', 
+                    name: 'South Hills Market', 
+                    address: '654 Birch Blvd, South Hills', 
+                    distance: 3.5, 
+                    hours: '8am - 8pm', 
+                    status: 'open', 
+                    services: ['delivery'],
+                    phone: '(555) 567-8901',
+                    openNow: true
+                },
+                { 
+                    id: 's6', 
+                    name: 'Central Co-op', 
+                    address: '987 Elm St, Central', 
+                    distance: 1.8, 
+                    hours: '7am - 9pm', 
+                    status: 'open', 
+                    services: ['pickup', 'delivery'],
+                    phone: '(555) 678-9012',
+                    openNow: true
+                }
+            ];
+
+            // cart counter
+            let cartCount = 0;
+            const cartSpan = document.getElementById('cartCount');
+
+            // DOM elements
+            const storesContainer = document.getElementById('storesContainer');
+            const storeCountSpan = document.getElementById('storeCount');
+            const locationSearch = document.getElementById('locationSearch');
+            const useMyLocationBtn = document.getElementById('useMyLocationBtn');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const sidebarAdBtn = document.getElementById('sidebarAdBtn');
+            const mapAdBtn = document.getElementById('mapAdBtn');
+            const copyPickupCode = document.getElementById('copyPickupCode');
+
+            // current filter and search
+            let currentFilter = 'all';
+            let currentSearch = '';
+
+            // ---------- RENDER FUNCTION ----------
+            function renderStores() {
+                // filter by search term (address, name, etc)
+                let filtered = stores.filter(store => {
+                    const matchesSearch = store.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                                         store.address.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                                         store.phone.includes(currentSearch);
+                    
+                    if (!matchesSearch) return false;
+
+                    // apply category filter
+                    if (currentFilter === 'all') return true;
+                    if (currentFilter === 'open') return store.openNow === true;
+                    if (currentFilter === 'pickup') return store.services.includes('pickup');
+                    if (currentFilter === 'delivery') return store.services.includes('delivery');
+                    return true;
+                });
+
+                // update count
+                storeCountSpan.innerText = filtered.length + ' store' + (filtered.length !== 1 ? 's' : '') + ' near you';
+
+                if (filtered.length === 0) {
+                    storesContainer.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400"><i class="bi bi-shop text-5xl"></i><p class="mt-2">no stores match your criteria</p></div>`;
+                    return;
+                }
+
+                let html = '';
+                filtered.forEach(store => {
+                    // create service badges
+                    const serviceIcons = [];
+                    if (store.services.includes('pickup')) serviceIcons.push('<span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">pickup</span>');
+                    if (store.services.includes('delivery')) serviceIcons.push('<span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">delivery</span>');
+                    
+                    html += `
+                        <div class="store-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:shadow-md" data-store-id="${store.id}">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 flex items-center gap-1"><i class="bi bi-shop text-sky-600"></i> ${store.name}</h3>
+                                    <p class="text-xs text-gray-400 mt-1"><i class="bi bi-geo-alt"></i> ${store.address}</p>
+                                    <p class="text-xs text-gray-400"><i class="bi bi-telephone"></i> ${store.phone}</p>
+                                </div>
+                                <span class="bg-sky-100 text-sky-700 text-xs px-2 py-1 rounded-full">${store.distance} mi</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-3">
+                                <i class="bi bi-clock text-gray-400"></i>
+                                <span class="text-xs text-gray-600">${store.hours}</span>
+                                ${store.openNow ? '<span class="text-emerald-600 text-xs ml-auto">● open now</span>' : '<span class="text-rose-500 text-xs ml-auto">● closed</span>'}
+                            </div>
+                            <div class="flex gap-1 mt-3 flex-wrap">
+                                ${serviceIcons.join(' ')}
+                            </div>
+                            <div class="flex gap-2 mt-4">
+                                <button class="get-directions-btn bg-sky-600 text-white px-4 py-2 rounded-full text-xs flex-1 hover:bg-sky-700 transition flex items-center justify-center gap-1"><i class="bi bi-signpost-split"></i> directions</button>
+                                <button class="call-store-btn bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-xs flex-1 hover:bg-gray-50 flex items-center justify-center gap-1"><i class="bi bi-telephone"></i> call</button>
+                                <button class="favorite-store-btn text-gray-400 hover:text-amber-500 text-xl px-2"><i class="bi bi-star"></i></button>
+                            </div>
+                            <!-- micro ad inside each store card (consistent) -->
+                            <div class="mt-3 text-[10px] bg-purple-50 text-purple-600 rounded px-2 py-1 flex items-center gap-1"><i class="bi bi-megaphone"></i> in-store: free sample Saturday</div>
+                        </div>
+                    `;
+                });
+                storesContainer.innerHTML = html;
+
+                // attach events to new buttons
+                attachStoreEvents();
+            }
+
+            // attach events to dynamic store buttons
+            function attachStoreEvents() {
+                // directions buttons
+                document.querySelectorAll('.get-directions-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const card = this.closest('.store-card');
+                        const storeName = card.querySelector('h3').innerText;
+                        alert(`🚗 Opening Google Maps for directions to ${storeName} (demo)`);
+                    });
+                });
+
+                // call buttons
+                document.querySelectorAll('.call-store-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const card = this.closest('.store-card');
+                        const phone = card.querySelector('.text-xs.text-gray-400:nth-of-type(2)')?.innerText.replace('📞 ', '') || '(555) 123-4567';
+                        alert(`📞 Calling ${phone} (simulated)`);
+                    });
+                });
+
+                // favorite (star) buttons
+                document.querySelectorAll('.favorite-store-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const icon = this.querySelector('i');
+                        if (icon.classList.contains('bi-star')) {
+                            icon.classList.remove('bi-star');
+                            icon.classList.add('bi-star-fill', 'text-amber-500');
+                        } else {
+                            icon.classList.remove('bi-star-fill', 'text-amber-500');
+                            icon.classList.add('bi-star');
+                        }
+                    });
+                });
+            }
+
+            // initial render
+            renderStores();
+
+            // ---------- FILTER BUTTONS (working) ----------
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // update active UI
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active-filter', 'bg-sky-600', 'text-white');
+                        b.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                    });
+                    this.classList.add('active-filter', 'bg-sky-600', 'text-white');
+                    this.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                    
+                    currentFilter = this.dataset.filter;
+                    renderStores();
+                });
+            });
+
+            // ---------- SEARCH FUNCTION ----------
+            locationSearch.addEventListener('input', function(e) {
+                currentSearch = e.target.value;
+                renderStores();
+            });
+
+            // ---------- USE MY LOCATION BUTTON ----------
+            useMyLocationBtn.addEventListener('click', function() {
+                alert('📍 Getting your location... (demo) stores sorted by nearest');
+                // simulate location update (just reset filter and show all)
+                currentFilter = 'all';
+                filterBtns.forEach(b => {
+                    b.classList.remove('active-filter', 'bg-sky-600', 'text-white');
+                    b.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                });
+                document.querySelector('[data-filter="all"]').classList.add('active-filter', 'bg-sky-600', 'text-white');
+                currentSearch = '';
+                locationSearch.value = '';
+                renderStores();
+            });
+
+            // ---------- SIDEBAR AD BUTTON ----------
+            sidebarAdBtn.addEventListener('click', function() {
+                alert('🗺️ Directions to Westside market (grand opening) - 123 Demo St');
+            });
+
+            // ---------- MAP AD BUTTON ----------
+            mapAdBtn.addEventListener('click', function() {
+                alert('📍 Finding nearest store with organic produce...');
+                // filter to pickup/delivery? no, just highlight
+            });
+
+            // ---------- COPY PICKUP CODE ----------
+            copyPickupCode.addEventListener('click', function() {
+                navigator.clipboard?.writeText('PICKUP10').then(() => {
+                    alert('Code PICKUP10 copied to clipboard!');
+                }).catch(() => alert('Press Ctrl+C to copy: PICKUP10'));
+            });
+
+            // ---------- CART ICON CLICK (increment) ----------
+            const cartIcon = document.querySelector('.bi-cart3');
+            if (cartIcon) {
+                cartIcon.addEventListener('click', function() {
+                    cartCount++;
+                    cartSpan.innerText = cartCount;
+                });
+            }
+
+            // nav item active simulation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navItems.forEach(n => n.classList.remove('active', 'text-emerald-600', 'font-medium'));
+                    this.classList.add('active', 'text-emerald-600', 'font-medium');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

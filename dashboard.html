@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · vertical nav + dashboard</title>
+    <!-- Tailwind (via CDN) + Bootstrap Icons + Inter font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        /* smooth hover for vertical nav */
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        .ad-card { transition: transform 0.1s ease; }
+        .ad-card:hover { transform: scale(1.01); }
+        /* dashboard grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- main flex container: vertical nav + content -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR (left) ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <!-- logo / brand -->
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+
+            <!-- user profile summary -->
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+
+            <!-- navigation links (vertical) — 7 items representing the 7 pages + dashboard home -->
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active">
+                    <i class="bi bi-speedometer2 text-lg text-emerald-600"></i>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-box-seam text-lg"></i>
+                    <span class="text-sm">Catalog</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-tag-fill text-lg"></i>
+                    <span class="text-sm">Hot Deals</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-card-checklist text-lg"></i>
+                    <span class="text-sm">Shopping List</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-geo-alt-fill text-lg"></i>
+                    <span class="text-sm">Store Locator</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-fire text-lg"></i>
+                    <span class="text-sm">Trending</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-calendar-week text-lg"></i>
+                    <span class="text-sm">Meal Planner</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-award-fill text-lg"></i>
+                    <span class="text-sm">Rewards</span>
+                </a>
+            </nav>
+
+            <!-- small extra ad inside sidebar -->
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-emerald-100 to-teal-100 p-4 rounded-2xl border border-emerald-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-emerald-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-emerald-800">app exclusive</p>
+                    <p class="text-sm font-medium text-emerald-900">20% off your first pickup order</p>
+                    <button class="mt-3 bg-white text-emerald-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm">grab deal</button>
+                </div>
+            </div>
+            <!-- sidebar footer note -->
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · 7 pages</p>
+        </aside>
+
+        <!-- ========== MAIN CONTENT (dashboard, ads, 7 cards) ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar (compact, with search + icons) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i> <!-- mobile hint -->
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800">Dashboard overview</h2>
+                    <span class="bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full">7 pages preview</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Search products..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <i class="bi bi-cart3 text-gray-600 text-xl"></i>
+                </div>
+            </div>
+
+            <!-- ===== HERO ADVERTISEMENT (big dashboard ad) ===== -->
+            <div class="mb-8 bg-gradient-to-r from-emerald-600 to-teal-500 rounded-3xl shadow-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 text-white">
+                    <div class="mb-4 md:mb-0">
+                        <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold inline-block mb-3">📢 weekly spotlight · ad</span>
+                        <h2 class="text-2xl md:text-4xl font-bold tracking-tight">Fresh cuts, big savings</h2>
+                        <p class="text-emerald-50 max-w-md mt-2 text-lg">Up to 40% off on organic fruits & vegetables. Today only.</p>
+                        <button class="mt-5 bg-white text-emerald-700 px-6 py-2.5 rounded-full font-semibold text-sm shadow-md hover:shadow-xl transition flex items-center gap-2"><span>Shop the deal</span> <i class="bi bi-arrow-right"></i></button>
+                    </div>
+                    <div class="relative">
+                        <i class="bi bi-bag-heart-fill text-8xl opacity-20 absolute -top-6 -right-6 hidden md:block"></i>
+                        <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=300&h=200&fit=crop&auto=format" class="rounded-2xl shadow-2xl w-64 h-40 object-cover border-4 border-white/30" alt="grocery ad">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7 PAGE CARDS (each representing a distinct page + contains micro ads) -->
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800"><i class="bi bi-grid-3x3-gap-fill mr-2 text-emerald-600"></i> quick access to 7 pages (with ads)</h3>
+                <span class="text-xs bg-gray-200 px-3 py-1 rounded-full">sponsored cards</span>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- 1. Catalog page + mini ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200 hover:shadow-md transition">
+                    <div class="flex items-center gap-3 border-b pb-3 mb-3">
+                        <i class="bi bi-box-seam text-xl text-emerald-600"></i>
+                        <span class="font-semibold text-gray-700">catalog · ad</span>
+                    </div>
+                    <div class="flex gap-2 items-center mb-2">
+                        <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center"><i class="bi bi-cup-straw text-amber-600"></i></div>
+                        <span class="text-sm">Avocado <span class="float-right font-medium">$2.99</span></span>
+                    </div>
+                    <div class="bg-purple-50 rounded-xl p-3 border border-dashed border-purple-200 flex items-center gap-2 mt-2">
+                        <i class="bi bi-megaphone-fill text-purple-400"></i>
+                        <span class="text-xs font-medium text-purple-700">ad: new organic milk 20% off</span>
+                    </div>
+                </div>
+
+                <!-- 2. Hot Deals page + ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-2 border-b pb-2 mb-3">
+                        <i class="bi bi-tag-fill text-rose-500"></i>
+                        <span class="font-semibold text-gray-700">hot deals · ad</span>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-3 flex gap-3 items-center">
+                        <i class="bi bi-brightness-alt-high-fill text-2xl text-amber-400"></i>
+                        <div><p class="text-sm font-medium">🍉 watermelon friday</p><p class="text-xs text-gray-500">$5.99</p></div>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-2 mt-3 border-l-4 border-blue-400 text-xs">📢 buy 2 get 1 free chips</div>
+                </div>
+
+                <!-- 3. Shopping List page + recipe ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex gap-2 items-center border-b pb-2">
+                        <i class="bi bi-card-checklist text-emerald-600"></i>
+                        <span class="font-semibold text-gray-700">my list · ad</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-3"><input type="checkbox" class="accent-emerald-500"> <span class="text-sm">spinach</span></div>
+                    <div class="mt-2 bg-lime-50 p-2 rounded-lg flex items-center gap-2">
+                        <i class="bi bi-receipt-cutoff text-lime-600"></i>
+                        <span class="text-xs">recipe ad: add basil for pesto</span>
+                    </div>
+                </div>
+
+                <!-- 4. Store Locator + geo ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-2 border-b pb-2">
+                        <i class="bi bi-geo-alt-fill text-sky-600"></i>
+                        <span class="font-semibold text-gray-700">store finder</span>
+                    </div>
+                    <div class="flex gap-3 items-center mt-3">
+                        <i class="bi bi-shop text-2xl text-sky-300"></i>
+                        <span class="text-sm">downtown · 0.8mi</span>
+                    </div>
+                    <div class="bg-indigo-50 p-2 rounded-lg mt-3 flex items-center gap-2 text-xs">
+                        <i class="bi bi-pin-map-fill text-indigo-400"></i> westside store now open! 10% off
+                    </div>
+                </div>
+
+                <!-- 5. Trending page + sponsored review ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-2 border-b pb-2">
+                        <i class="bi bi-fire text-orange-500"></i>
+                        <span class="font-semibold text-gray-700">trending · ad</span>
+                    </div>
+                    <div class="flex items-center text-sm mt-2"><i class="bi bi-star-fill text-yellow-400 mr-1"></i>4.8 (1.2k) organic milk</div>
+                    <div class="border rounded-lg p-2 mt-3 flex items-center gap-2 border-gray-200">
+                        <i class="bi bi-star-fill text-xs text-yellow-400"></i>
+                        <span class="text-xs font-medium">sponsored: granola bites ★★★★</span>
+                    </div>
+                </div>
+
+                <!-- 6. Meal Planner + weekly ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-2 border-b pb-2">
+                        <i class="bi bi-calendar-week text-emerald-600"></i>
+                        <span class="font-semibold text-gray-700">meal plan · ad</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2"><span class="text-sm">mon: stir-fry</span></div>
+                    <div class="bg-teal-50 p-2 rounded-lg mt-3 flex">
+                        <i class="bi bi-bell-fill text-teal-500 mr-2"></i>
+                        <span class="text-xs">ad: free chickpeas w/ hummus</span>
+                    </div>
+                </div>
+
+                <!-- 7. Rewards page + loyalty ad -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-2 border-b pb-2">
+                        <i class="bi bi-award-fill text-amber-600"></i>
+                        <span class="font-semibold text-gray-700">rewards · ad</span>
+                    </div>
+                    <p class="text-sm mt-2"><span class="font-bold">320</span> points</p>
+                    <div class="bg-amber-50 p-2 mt-3 rounded-lg flex items-center gap-1">
+                        <i class="bi bi-gem text-amber-500"></i>
+                        <span class="text-xs">gold: double points today</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- additional footer ad banner -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 my-8">
+                <div class="col-span-2 bg-white p-4 rounded-2xl flex items-center gap-5 border shadow-sm">
+                    <i class="bi bi-truck text-4xl text-emerald-600"></i>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">Free delivery $50+</h3>
+                        <p class="text-xs text-gray-500">➕ ad: code GROCER10 for 10% off</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-orange-100 to-pink-100 p-4 rounded-2xl flex items-center gap-3 border">
+                    <i class="bi bi-megaphone text-3xl text-orange-500"></i>
+                    <span class="text-sm font-medium">flash ad: berries 2x$3</span>
+                </div>
+            </div>
+
+            <!-- tiny indicator of active vertical nav (demonstration) -->
+            <div class="text-xs text-gray-400 flex justify-end items-center gap-2">
+                <i class="bi bi-arrow-left-circle"></i> vertical navbar with 7 page links
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // simple script to highlight active nav item (just for demo)
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                navItems.forEach(n => n.classList.remove('active', 'text-emerald-600', 'font-medium'));
+                this.classList.add('active', 'text-emerald-600', 'font-medium');
+                // optional: you could replace main content, but we keep static preview
+                console.log('navigate to: ' + this.innerText);
+            });
+        });
+    </script>
+</body>
+</html>

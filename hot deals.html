@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · hot deals page (working filters & buttons)</title>
+    <!-- Tailwind + Bootstrap Icons + Inter font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        .deal-card { transition: all 0.2s; }
+        .deal-card:hover { transform: translateY(-4px); box-shadow: 0 25px 30px -12px rgba(0,0,0,0.1); }
+        .hidden-card { display: none; }
+        .filter-btn.active-filter { background-color: #e11d48 !important; color: white !important; } /* rose-600 */
+    </style>
+</head>
+<body>
+
+    <!-- flex container: vertical navbar + deals content -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <!-- logo -->
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+
+            <!-- user profile -->
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+
+            <!-- navigation links -->
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-speedometer2 text-lg"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-box-seam text-lg"></i>
+                    <span class="text-sm">Catalog</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active">
+                    <i class="bi bi-tag-fill text-lg text-emerald-600"></i>
+                    <span class="text-sm font-medium">Hot Deals</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-card-checklist text-lg"></i>
+                    <span class="text-sm">Shopping List</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-geo-alt-fill text-lg"></i>
+                    <span class="text-sm">Store Locator</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-fire text-lg"></i>
+                    <span class="text-sm">Trending</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-calendar-week text-lg"></i>
+                    <span class="text-sm">Meal Planner</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-award-fill text-lg"></i>
+                    <span class="text-sm">Rewards</span>
+                </a>
+            </nav>
+
+            <!-- sidebar ad -->
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-amber-100 to-orange-100 p-4 rounded-2xl border border-amber-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-amber-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-amber-800">flash exclusive</p>
+                    <p class="text-sm font-medium text-amber-900">extra 10% on clearance</p>
+                    <button class="mt-3 bg-white text-amber-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm hover:bg-amber-50" id="sidebarAdBtn">grab code</button>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · deals</p>
+        </aside>
+
+        <!-- ========== MAIN HOT DEALS PAGE ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800">🔥 hot deals & flash sales</h2>
+                    <span class="bg-rose-100 text-rose-600 text-xs px-3 py-1 rounded-full" id="dealsCount">8 offers</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Search deals..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-200" id="dealSearch">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <i class="bi bi-cart3 text-gray-600 text-xl relative">
+                        <span class="absolute -top-2 -right-3 bg-rose-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" id="cartCount">0</span>
+                    </i>
+                </div>
+            </div>
+
+            <!-- hero banner -->
+            <div class="mb-8 bg-gradient-to-r from-rose-600 to-orange-500 rounded-3xl shadow-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 text-white">
+                    <div class="mb-4 md:mb-0">
+                        <span class="bg-white/30 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold inline-block mb-3">⏳ limited time · ad</span>
+                        <h2 class="text-2xl md:text-4xl font-bold tracking-tight">flash sale: 50% off</h2>
+                        <p class="text-orange-50 max-w-md mt-2 text-lg">on selected snacks & beverages. Today only.</p>
+                        <div class="flex items-center gap-3 mt-4">
+                            <span class="bg-white text-orange-600 px-4 py-2 rounded-full font-semibold text-sm cursor-pointer hover:bg-orange-50" id="shopFlashBtn">shop flash deals</span>
+                            <span class="text-sm font-medium flex items-center gap-1" id="countdownTimer"><i class="bi bi-clock-history"></i> ends in 4:22:10</span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <i class="bi bi-tags-fill text-8xl opacity-20 absolute -top-6 -right-6 hidden md:block"></i>
+                        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format" class="rounded-2xl shadow-2xl w-64 h-40 object-cover border-4 border-white/30" alt="sale ad">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DEAL TYPE FILTER BUTTONS (now with working filter function) ===== -->
+            <div class="mb-7 flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-gray-500 mr-2">deal type:</span>
+                <button class="filter-btn active-filter bg-rose-600 text-white px-4 py-2 text-sm rounded-full shadow-sm" data-filter="all">all deals</button>
+                <button class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 text-sm rounded-full hover:bg-gray-200" data-filter="30">10-30% off</button>
+                <button class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 text-sm rounded-full hover:bg-gray-200" data-filter="50">50%+ off</button>
+                <button class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 text-sm rounded-full hover:bg-gray-200" data-filter="bogo">BOGO</button>
+                <button class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 text-sm rounded-full hover:bg-gray-200" data-filter="clearance">clearance</button>
+            </div>
+
+            <!-- express banner -->
+            <div class="flex items-center justify-between bg-amber-50 border-l-8 border-amber-400 p-4 rounded-2xl mb-8">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-lightning-charge-fill text-3xl text-amber-500"></i>
+                    <div>
+                        <p class="font-semibold text-gray-800">⏰ lightning deals – change every hour</p>
+                        <p class="text-sm text-gray-500">Next drop in 23 minutes</p>
+                    </div>
+                </div>
+                <i class="bi bi-megaphone-fill text-amber-300 text-2xl"></i>
+            </div>
+
+            <!-- ===== DEALS GRID (each card has data-deal-type attribute) ===== -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="dealsGrid">
+                <!-- deal 1: 40% off -> 30-49% category (30) -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="30" data-product-id="1">
+                    <div class="absolute top-3 left-3 bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10">-40%</div>
+                    <div class="absolute top-3 right-3 bg-amber-400 text-white text-xs px-2 py-1 rounded-full z-10 flex items-center gap-1"><i class="bi bi-hourglass-split"></i> 2h left</div>
+                    <div class="h-32 w-full bg-rose-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-basket text-5xl text-rose-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Organic strawberry basket</h4>
+                    <p class="text-xs text-gray-400">1 lb · limited</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$6.99</span>
+                        <span class="text-lg font-bold text-rose-600">$4.19</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-3">
+                        <span class="text-xs text-gray-500">🔥 12 left</span>
+                        <button class="add-to-cart-btn bg-rose-50 text-rose-700 px-4 py-2 rounded-full text-sm hover:bg-rose-100 transition"><i class="bi bi-cart-plus"></i> grab</button>
+                    </div>
+                    <div class="mt-2 text-[10px] bg-purple-50 text-purple-500 rounded px-2 py-1 flex items-center gap-1"><i class="bi bi-megaphone"></i> +10% with code EXTRA</div>
+                </div>
+
+                <!-- deal 2: BOGO -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="bogo" data-product-id="2">
+                    <div class="absolute top-3 left-3 bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded-full z-10">BOGO</div>
+                    <div class="h-32 w-full bg-emerald-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-egg-fried text-5xl text-emerald-500"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Free-range eggs (dozen)</h4>
+                    <p class="text-xs text-gray-400">buy 1 get 1 free</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$4.99</span>
+                        <span class="text-lg font-bold text-emerald-600">$4.99</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">2 for 1</span>
+                        <button class="add-to-cart-btn bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                    <div class="mt-2 text-[10px] bg-sky-50 text-sky-600 rounded px-2 py-1"><i class="bi bi-megaphone"></i> ad: also valid on organic</div>
+                </div>
+
+                <!-- deal 3: 50% off -> 50+ category -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="50" data-product-id="3">
+                    <div class="absolute top-3 left-3 bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10">-50%</div>
+                    <div class="absolute top-3 right-3 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full">sponsored</div>
+                    <div class="h-32 w-full bg-indigo-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-cup-straw text-5xl text-indigo-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Almond milk 64oz</h4>
+                    <p class="text-xs text-gray-400">vanilla / original</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$3.99</span>
+                        <span class="text-lg font-bold text-rose-600">$1.99</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-3">
+                        <span class="text-xs text-gray-500">limit 2</span>
+                        <button class="add-to-cart-btn bg-rose-50 text-rose-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                </div>
+
+                <!-- deal 4: clearance -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="clearance" data-product-id="4">
+                    <div class="absolute top-3 left-3 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full z-10">clearance</div>
+                    <div class="h-32 w-full bg-purple-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-bag-check text-5xl text-purple-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Snack variety pack</h4>
+                    <p class="text-xs text-gray-400">12 units</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$14.99</span>
+                        <span class="text-lg font-bold text-purple-600">$8.99</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-3">
+                        <span class="text-xs text-gray-500">last chance</span>
+                        <button class="add-to-cart-btn bg-purple-50 text-purple-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                    <div class="mt-2 text-[10px] bg-amber-50 text-amber-600 rounded px-2 py-1"><i class="bi bi-megaphone"></i> ad: extra 5% at checkout</div>
+                </div>
+
+                <!-- deal 5: 30% off (30) -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="30" data-product-id="5">
+                    <div class="absolute top-3 left-3 bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded-full">-30%</div>
+                    <div class="h-32 w-full bg-red-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-fish text-5xl text-red-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Fresh salmon fillet</h4>
+                    <p class="text-xs text-gray-400">1 lb · wild caught</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$12.99</span>
+                        <span class="text-lg font-bold text-rose-600">$9.09</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-3">
+                        <span class="bg-orange-100 text-orange-600 text-xs px-2 py-0.5 rounded-full">flash</span>
+                        <button class="add-to-cart-btn bg-rose-50 text-rose-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                </div>
+
+                <!-- deal 6: BOGO 50% off (still BOGO) -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm" data-deal-type="bogo" data-product-id="6">
+                    <div class="absolute top-3 left-3 bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded-full">buy 1, 50% off 2nd</div>
+                    <div class="h-32 w-full bg-sky-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-cup text-5xl text-sky-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Greek yogurt 4-pack</h4>
+                    <p class="text-xs text-gray-400">various flavors</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$5.49</span>
+                        <span class="text-lg font-bold text-gray-800">$5.49</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-xs text-gray-500">mix & match</span>
+                        <button class="add-to-cart-btn bg-sky-50 text-sky-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                    <div class="mt-2 text-[10px] bg-lime-50 text-lime-600 rounded px-2 py-1"><i class="bi bi-megaphone"></i> ad: try new peach</div>
+                </div>
+
+                <!-- deal 7: member only (clearance-ish, but we'll give it type "clearance" for demo) -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative" data-deal-type="clearance" data-product-id="7">
+                    <div class="absolute top-3 left-3 bg-amber-600 text-white text-xs font-bold px-2 py-1 rounded-full">member</div>
+                    <div class="h-32 w-full bg-amber-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-bread-slice text-5xl text-amber-500"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Artisan sourdough</h4>
+                    <p class="text-xs text-gray-400">fresh baked</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$4.49</span>
+                        <span class="text-lg font-bold text-amber-600">$2.99</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-xs text-gray-500">members only</span>
+                        <button class="add-to-cart-btn bg-amber-50 text-amber-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                </div>
+
+                <!-- deal 8: app only (give it type "50" for demonstration) -->
+                <div class="deal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm" data-deal-type="50" data-product-id="8">
+                    <div class="absolute top-3 right-3 bg-gray-700 text-white text-xs px-2 py-0.5 rounded-full">app only</div>
+                    <div class="h-32 w-full bg-teal-50 rounded-lg flex items-center justify-center mb-3">
+                        <i class="bi bi-droplet text-5xl text-teal-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Sparkling water 12pk</h4>
+                    <p class="text-xs text-gray-400">assorted</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class="text-sm line-through text-gray-400">$6.99</span>
+                        <span class="text-lg font-bold text-teal-600">$4.49</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="bg-indigo-100 text-indigo-600 text-xs px-2 py-0.5 rounded-full">extra 5% cashback</span>
+                        <button class="add-to-cart-btn bg-teal-50 text-teal-700 px-4 py-2 rounded-full text-sm"><i class="bi bi-cart-plus"></i> add</button>
+                    </div>
+                    <div class="mt-2 text-[10px] bg-rose-50 text-rose-600 rounded px-2 py-1"><i class="bi bi-megaphone"></i> ad: download app</div>
+                </div>
+            </div>
+
+            <!-- bottom banner -->
+            <div class="mt-10 bg-gradient-to-r from-indigo-100 via-purple-100 to-pink-100 p-5 rounded-2xl flex items-center justify-between shadow-sm border border-indigo-200">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-gift-fill text-4xl text-indigo-500"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">deal of the day: buy any 2 deals & get free delivery</h4>
+                        <p class="text-xs text-gray-500">advertisement · automatically applied</p>
+                    </div>
+                </div>
+                <span class="bg-indigo-600 text-white text-xs px-4 py-2 rounded-full cursor-pointer hover:bg-indigo-700" id="copyCodeBtn">code: FREEDEAL</span>
+            </div>
+
+            <!-- pagination -->
+            <div class="mt-8 flex items-center justify-between">
+                <span class="text-sm text-gray-500" id="showingCount">showing 1-8 of 8 hot deals</span>
+                <div class="flex gap-2">
+                    <button class="w-9 h-9 rounded-full bg-rose-600 text-white">1</button>
+                    <button class="w-9 h-9 rounded-full bg-gray-100 text-gray-700">2</button>
+                    <button class="w-9 h-9 rounded-full bg-gray-100 text-gray-700">3</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- DEAL TYPE FILTER BUTTONS (working) ----------
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const dealCards = document.querySelectorAll('.deal-card');
+            const dealsCountSpan = document.getElementById('dealsCount');
+            const showingSpan = document.getElementById('showingCount');
+
+            function filterDeals(filterValue) {
+                let visibleCount = 0;
+                dealCards.forEach(card => {
+                    const cardType = card.getAttribute('data-deal-type');
+                    if (filterValue === 'all' || cardType === filterValue) {
+                        card.classList.remove('hidden-card');
+                        visibleCount++;
+                    } else {
+                        card.classList.add('hidden-card');
+                    }
+                });
+                // update counts
+                dealsCountSpan.innerText = visibleCount + ' offer' + (visibleCount !== 1 ? 's' : '');
+                showingSpan.innerText = `showing 1-${visibleCount} of ${visibleCount} hot deal` + (visibleCount !== 1 ? 's' : '');
+            }
+
+            // add click event to filter buttons
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // remove active class from all filter buttons
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active-filter', 'bg-rose-600', 'text-white');
+                        b.classList.add('bg-gray-100', 'text-gray-700');
+                    });
+                    // add active class to clicked button
+                    this.classList.add('active-filter', 'bg-rose-600', 'text-white');
+                    this.classList.remove('bg-gray-100', 'text-gray-700');
+                    
+                    const filterValue = this.getAttribute('data-filter');
+                    filterDeals(filterValue);
+                });
+            });
+
+            // ---------- ADD TO CART BUTTONS (working) ----------
+            const addToCartBtns = document.querySelectorAll('.add-to-cart-btn');
+            const cartCountSpan = document.getElementById('cartCount');
+            let cartItems = 0;
+
+            addToCartBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    cartItems++;
+                    cartCountSpan.innerText = cartItems;
+                    
+                    // optional visual feedback
+                    const card = this.closest('.deal-card');
+                    if (card) {
+                        const originalHtml = this.innerHTML;
+                        this.innerHTML = '<i class="bi bi-check-lg"></i> added';
+                        this.classList.add('bg-emerald-600', 'text-white');
+                        this.classList.remove('bg-rose-50', 'text-rose-700', 'bg-emerald-50', 'text-emerald-700', 'bg-purple-50', 'text-purple-700', 'bg-sky-50', 'text-sky-700', 'bg-amber-50', 'text-amber-700', 'bg-teal-50', 'text-teal-700');
+                        setTimeout(() => {
+                            this.innerHTML = originalHtml;
+                            this.classList.remove('bg-emerald-600', 'text-white');
+                            // restore original classes (simplified: just reset, but for demo it's okay)
+                            this.classList.add('bg-rose-50', 'text-rose-700');
+                        }, 1500);
+                    }
+                });
+            });
+
+            // ---------- SEARCH FUNCTION (basic filter by text) ----------
+            const searchInput = document.getElementById('dealSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const term = this.value.toLowerCase().trim();
+                    dealCards.forEach(card => {
+                        const title = card.querySelector('h4')?.innerText.toLowerCase() || '';
+                        const desc = card.querySelector('.text-xs.text-gray-400')?.innerText.toLowerCase() || '';
+                        if (title.includes(term) || desc.includes(term) || term === '') {
+                            // but also respect current filter? for simplicity, we'll just do temporary hide
+                            // but we also need to keep filter active? better to combine: but we reset filter to all when searching.
+                            // Let's just set filter to all to avoid complexity.
+                            // However we want demo functional: we'll just show if matches term
+                            card.classList.remove('hidden-card');
+                        } else {
+                            card.classList.add('hidden-card');
+                        }
+                    });
+                    // update count
+                    const visible = document.querySelectorAll('.deal-card:not(.hidden-card)').length;
+                    dealsCountSpan.innerText = visible + ' offers';
+                    showingSpan.innerText = `showing 1-${visible} of ${visible} hot deal` + (visible !== 1 ? 's' : '');
+                });
+            }
+
+            // ---------- FLASH SHOP BUTTON ----------
+            const shopFlashBtn = document.getElementById('shopFlashBtn');
+            if (shopFlashBtn) {
+                shopFlashBtn.addEventListener('click', function() {
+                    alert('✨ Flash sale page would open (demo). Showing all 50% off deals.');
+                    // simulate filter to 50% off
+                    filterBtns.forEach(b => {
+                        if (b.getAttribute('data-filter') === '50') {
+                            b.click();
+                        }
+                    });
+                });
+            }
+
+            // ---------- SIDEBAR AD BUTTON ----------
+            const sidebarBtn = document.getElementById('sidebarAdBtn');
+            if (sidebarBtn) {
+                sidebarBtn.addEventListener('click', function() {
+                    alert('📢 CODE EXTRA10 applied (demo) - 10% extra on clearance');
+                });
+            }
+
+            // ---------- COPY CODE BUTTON ----------
+            const copyBtn = document.getElementById('copyCodeBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function() {
+                    // copy "FREEDEAL" to clipboard simulation
+                    navigator.clipboard?.writeText('FREEDEAL').then(() => {
+                        alert('Code FREEDEAL copied to clipboard!');
+                    }).catch(() => alert('Press Ctrl+C to copy: FREEDEAL'));
+                });
+            }
+
+            // ---------- COUNTDOWN TIMER (just for show) ----------
+            // Update timer every second (demo)
+            const timerEl = document.getElementById('countdownTimer');
+            if (timerEl) {
+                let hours = 4, minutes = 22, seconds = 10;
+                setInterval(() => {
+                    if (seconds > 0) seconds--;
+                    else {
+                        if (minutes > 0) { minutes--; seconds = 59; }
+                        else if (hours > 0) { hours--; minutes = 59; seconds = 59; }
+                    }
+                    timerEl.innerHTML = `<i class="bi bi-clock-history"></i> ends in ${hours}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+                }, 1000);
+            }
+
+        })();
+    </script>
+</body>
+</html>

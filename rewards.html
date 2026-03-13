@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · rewards page (vertical nav + working buttons)</title>
+    <!-- Tailwind + Bootstrap Icons + Inter font (same as dashboard) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        /* nav item styling (identical to dashboard) */
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        /* reward card hover */
+        .reward-card { transition: all 0.2s; }
+        .reward-card:hover { transform: translateY(-4px); box-shadow: 0 25px 30px -12px rgba(0,0,0,0.15); }
+        /* progress bar animation */
+        .progress-bar { transition: width 0.5s ease; }
+        /* tier badge */
+        .tier-badge { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    </style>
+</head>
+<body>
+
+    <!-- flex container: vertical navbar + rewards content -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR (identical to dashboard) ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <!-- logo -->
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+
+            <!-- user profile -->
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+
+            <!-- navigation links — REWARDS is active -->
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-speedometer2 text-lg"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-box-seam text-lg"></i>
+                    <span class="text-sm">Catalog</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-tag-fill text-lg"></i>
+                    <span class="text-sm">Hot Deals</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-card-checklist text-lg"></i>
+                    <span class="text-sm">Shopping List</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-geo-alt-fill text-lg"></i>
+                    <span class="text-sm">Store Locator</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-fire text-lg"></i>
+                    <span class="text-sm">Trending</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-calendar-week text-lg"></i>
+                    <span class="text-sm">Meal Planner</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active">
+                    <i class="bi bi-award-fill text-lg text-emerald-600"></i>
+                    <span class="text-sm font-medium">Rewards</span>
+                </a>
+            </nav>
+
+            <!-- sidebar ad (consistent) -->
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-amber-100 to-yellow-100 p-4 rounded-2xl border border-amber-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-amber-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-amber-800">double points weekend</p>
+                    <p class="text-sm font-medium text-amber-900">earn 2x points on all purchases</p>
+                    <button class="mt-3 bg-white text-amber-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm hover:bg-amber-50" id="sidebarRewardBtn">activate</button>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · rewards</p>
+        </aside>
+
+        <!-- ========== MAIN REWARDS PAGE CONTENT ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar with search and cart (matches dashboard) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800"><i class="bi bi-award-fill mr-2 text-amber-500"></i>rewards & loyalty</h2>
+                    <span class="bg-amber-100 text-amber-600 text-xs px-3 py-1 rounded-full" id="pointsBadge">⭐ 1,250 points</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Search rewards..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-200" id="rewardSearch">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <i class="bi bi-cart3 text-gray-600 text-xl relative">
+                        <span class="absolute -top-2 -right-3 bg-rose-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" id="cartCount">0</span>
+                    </i>
+                </div>
+            </div>
+
+            <!-- ===== REWARDS HERO / TIER STATUS ===== -->
+            <div class="mb-8 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-3xl shadow-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 text-white">
+                    <div class="mb-4 md:mb-0">
+                        <span class="bg-white/30 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold inline-block mb-3"><i class="bi bi-gem"></i> gold tier · 1,250 pts</span>
+                        <h2 class="text-2xl md:text-4xl font-bold tracking-tight">you're 250 points away</h2>
+                        <p class="text-amber-50 max-w-md mt-2 text-lg">from platinum tier · free shipping & 5% cashback</p>
+                        <div class="flex items-center gap-3 mt-4">
+                            <button class="bg-white text-amber-700 px-4 py-2 rounded-full font-semibold text-sm hover:shadow-lg transition" id="heroRewardBtn">view benefits</button>
+                            <span class="text-sm font-medium flex items-center gap-1"><i class="bi bi-clock-history"></i> reset in 45 days</span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <i class="bi bi-trophy-fill text-8xl opacity-20 absolute -top-6 -right-6 hidden md:block"></i>
+                        <div class="bg-white/20 backdrop-blur-sm p-4 rounded-2xl text-center">
+                            <span class="text-3xl font-bold">1,250</span>
+                            <span class="text-sm">/ 1,500 pts</span>
+                            <div class="w-32 h-2 bg-white/30 rounded-full mt-2">
+                                <div class="h-2 bg-white rounded-full progress-bar" style="width: 83%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== POINTS ACTIVITY / QUICK ACTIONS ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-star-fill text-amber-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">points earned</p>
+                        <p class="text-xl font-bold text-gray-800">1,250</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-gift-fill text-emerald-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">rewards available</p>
+                        <p class="text-xl font-bold text-gray-800">5</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-tag-fill text-blue-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">next reward</p>
+                        <p class="text-xl font-bold text-gray-800">$10 off</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-calendar-check text-purple-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">tier expires</p>
+                        <p class="text-xl font-bold text-gray-800">45d</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== REWARDS FILTER TABS ===== -->
+            <div class="flex flex-wrap items-center gap-3 mb-6 border-b border-gray-200 pb-2">
+                <span class="text-sm font-medium text-gray-500 mr-2">redeem:</span>
+                <button class="reward-tab active bg-amber-600 text-white px-4 py-2 rounded-full text-sm font-medium" data-filter="all">all rewards</button>
+                <button class="reward-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-filter="discount">discounts</button>
+                <button class="reward-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-filter="product">free products</button>
+                <button class="reward-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-filter="shipping">shipping</button>
+                <span class="ml-auto text-xs text-gray-400"><i class="bi bi-arrow-repeat"></i> 5 rewards available</span>
+            </div>
+
+            <!-- ===== REWARDS GRID (8 reward cards) ===== -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="rewardsGrid">
+                <!-- reward 1 - discount -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="discount" data-points="500">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">500 pts</div>
+                    <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-tag-fill text-2xl text-amber-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">$5 off</h4>
+                    <p class="text-xs text-gray-400 mt-1">on any purchase over $25</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-clock"></i> limited</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700 transition" data-points="500" data-reward="$5 off">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 2 - free product -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="product" data-points="800">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">800 pts</div>
+                    <div class="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-cup-straw text-2xl text-emerald-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">Free almond milk</h4>
+                    <p class="text-xs text-gray-400 mt-1">any brand, up to $4.99</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-star"></i> popular</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="800" data-reward="Free almond milk">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 3 - free shipping -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="shipping" data-points="300">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">300 pts</div>
+                    <div class="w-14 h-14 bg-sky-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-truck text-2xl text-sky-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">Free delivery</h4>
+                    <p class="text-xs text-gray-400 mt-1">on next order</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-clock"></i> 7 days left</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="300" data-reward="Free delivery">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 4 - discount -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="discount" data-points="1200">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">1200 pts</div>
+                    <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-percent text-2xl text-purple-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">$15 off</h4>
+                    <p class="text-xs text-gray-400 mt-1">on orders $50+</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-star-fill text-amber-400"></i> best value</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="1200" data-reward="$15 off">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 5 - free product -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="product" data-points="600">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">600 pts</div>
+                    <div class="w-14 h-14 bg-rose-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-egg-fried text-2xl text-rose-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">Free eggs</h4>
+                    <p class="text-xs text-gray-400 mt-1">dozen, any brand</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-clock"></i> limited</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="600" data-reward="Free eggs">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 6 - shipping -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="shipping" data-points="200">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">200 pts</div>
+                    <div class="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-box-seam text-2xl text-teal-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">Free pickup</h4>
+                    <p class="text-xs text-gray-400 mt-1">waived pickup fee</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-check-circle"></i> always</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="200" data-reward="Free pickup">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 7 - discount -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="discount" data-points="1000">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">1000 pts</div>
+                    <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-gem text-2xl text-indigo-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">$10 off</h4>
+                    <p class="text-xs text-gray-400 mt-1">any order</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-star-fill text-amber-400"></i> popular</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="1000" data-reward="$10 off">redeem</button>
+                    </div>
+                </div>
+
+                <!-- reward 8 - product (sponsored) -->
+                <div class="reward-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm relative" data-reward-type="product" data-points="450">
+                    <div class="absolute top-3 right-3 bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full">450 pts</div>
+                    <div class="absolute top-3 left-3 bg-gray-700 text-white text-xs px-2 py-0.5 rounded-full">sponsored</div>
+                    <div class="w-14 h-14 bg-lime-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="bi bi-flower1 text-2xl text-lime-500"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800">Free organic salad</h4>
+                    <p class="text-xs text-gray-400 mt-1">one free bag</p>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500"><i class="bi bi-megaphone"></i> new</span>
+                        <button class="redeem-btn bg-amber-600 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-700" data-points="450" data-reward="Free organic salad">redeem</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== POINTS EARNING OPPORTUNITIES (ADS) ===== -->
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-arrow-repeat text-2xl text-emerald-500"></i>
+                        <span class="text-sm font-medium text-gray-700">double points on weekends</span>
+                    </div>
+                    <button class="bg-emerald-600 text-white text-xs px-4 py-2 rounded-full hover:bg-emerald-700" id="doublePointsBtn">opt in</button>
+                </div>
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-xl border border-amber-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-star-fill text-2xl text-amber-500"></i>
+                        <span class="text-sm font-medium text-gray-700">bonus: 100 pts for review</span>
+                    </div>
+                    <button class="bg-amber-600 text-white text-xs px-4 py-2 rounded-full hover:bg-amber-700" id="reviewPointsBtn">write review</button>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border border-purple-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-gift-fill text-2xl text-purple-500"></i>
+                        <span class="text-sm font-medium text-gray-700">refer a friend · 500 pts</span>
+                    </div>
+                    <button class="bg-purple-600 text-white text-xs px-4 py-2 rounded-full hover:bg-purple-700" id="referBtn">share</button>
+                </div>
+            </div>
+
+            <!-- ===== REFERRAL / BOTTOM AD ===== -->
+            <div class="mt-6 bg-gradient-to-r from-indigo-100 to-sky-100 p-4 rounded-xl border border-indigo-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-megaphone-fill text-2xl text-indigo-500"></i>
+                    <span class="text-sm font-medium text-gray-700">invite friends & earn 500 points each · code <span class="text-indigo-600 font-bold">FRIEND500</span></span>
+                </div>
+                <span class="bg-indigo-600 text-white text-xs px-4 py-2 rounded-full cursor-pointer hover:bg-indigo-700" id="copyReferralCode">copy code</span>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- DATA & GLOBAL VARS ----------
+            let userPoints = 1250;
+            let cartCount = 0;
+            const cartSpan = document.getElementById('cartCount');
+            const pointsBadge = document.getElementById('pointsBadge');
+            const rewardSearch = document.getElementById('rewardSearch');
+            const rewardsGrid = document.getElementById('rewardsGrid');
+            const rewardTabs = document.querySelectorAll('.reward-tab');
+            
+            // ---------- UPDATE POINTS DISPLAY ----------
+            function updatePointsDisplay() {
+                pointsBadge.innerText = `⭐ ${userPoints.toLocaleString()} points`;
+                // update hero progress
+                const progressBar = document.querySelector('.progress-bar');
+                if (progressBar) {
+                    const percent = Math.min(100, (userPoints / 1500) * 100);
+                    progressBar.style.width = percent + '%';
+                }
+            }
+
+            // ---------- FILTER REWARDS BY TYPE ----------
+            function filterRewards(type) {
+                const cards = document.querySelectorAll('.reward-card');
+                let visibleCount = 0;
+                cards.forEach(card => {
+                    const cardType = card.dataset.rewardType;
+                    if (type === 'all' || cardType === type) {
+                        card.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+                // update filter text
+                const filterSpan = document.querySelector('.ml-auto.text-xs.text-gray-400');
+                if (filterSpan) {
+                    filterSpan.innerHTML = `<i class="bi bi-arrow-repeat"></i> ${visibleCount} rewards available`;
+                }
+            }
+
+            // ---------- SEARCH REWARDS ----------
+            rewardSearch.addEventListener('input', function(e) {
+                const term = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('.reward-card');
+                let visibleCount = 0;
+                cards.forEach(card => {
+                    const title = card.querySelector('h4')?.innerText.toLowerCase() || '';
+                    const desc = card.querySelector('.text-xs.text-gray-400')?.innerText.toLowerCase() || '';
+                    if (title.includes(term) || desc.includes(term) || term === '') {
+                        card.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+                const filterSpan = document.querySelector('.ml-auto.text-xs.text-gray-400');
+                if (filterSpan) {
+                    filterSpan.innerHTML = `<i class="bi bi-arrow-repeat"></i> ${visibleCount} rewards available`;
+                }
+            });
+
+            // ---------- REDEEM BUTTONS ----------
+            function attachRedeemEvents() {
+                document.querySelectorAll('.redeem-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const pointsNeeded = parseInt(this.dataset.points);
+                        const rewardName = this.dataset.reward;
+                        
+                        if (userPoints >= pointsNeeded) {
+                            userPoints -= pointsNeeded;
+                            updatePointsDisplay();
+                            alert(`✅ Redeemed: ${rewardName} for ${pointsNeeded} points!`);
+                            
+                            // Visual feedback
+                            const originalHtml = this.innerHTML;
+                            this.innerHTML = '<i class="bi bi-check-lg"></i> redeemed';
+                            this.classList.add('bg-emerald-600', 'text-white');
+                            this.classList.remove('bg-amber-600');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalHtml;
+                                this.classList.remove('bg-emerald-600', 'text-white');
+                                this.classList.add('bg-amber-600');
+                            }, 2000);
+                        } else {
+                            alert(`❌ Need ${pointsNeeded - userPoints} more points to redeem ${rewardName}`);
+                        }
+                    });
+                });
+            }
+
+            // initial attach
+            attachRedeemEvents();
+
+            // ---------- REWARD TAB FILTERS ----------
+            rewardTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // update active UI
+                    rewardTabs.forEach(t => {
+                        t.classList.remove('active', 'bg-amber-600', 'text-white');
+                        t.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                    });
+                    this.classList.add('active', 'bg-amber-600', 'text-white');
+                    this.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                    
+                    const filter = this.dataset.filter;
+                    filterRewards(filter);
+                });
+            });
+
+            // ---------- HERO REWARD BUTTON ----------
+            document.getElementById('heroRewardBtn')?.addEventListener('click', function() {
+                alert('✨ Platinum benefits: free shipping, 5% cashback, exclusive deals');
+            });
+
+            // ---------- SIDEBAR REWARD BUTTON ----------
+            document.getElementById('sidebarRewardBtn')?.addEventListener('click', function() {
+                alert('🔥 Double points activated for the weekend! Earn 2x on all purchases.');
+            });
+
+            // ---------- DOUBLE POINTS BUTTON ----------
+            document.getElementById('doublePointsBtn')?.addEventListener('click', function() {
+                alert('✅ You are now opted in for double points weekends!');
+            });
+
+            // ---------- REVIEW POINTS BUTTON ----------
+            document.getElementById('reviewPointsBtn')?.addEventListener('click', function() {
+                alert('✍️ Write a review and earn 100 points (demo)');
+                userPoints += 100;
+                updatePointsDisplay();
+            });
+
+            // ---------- REFER BUTTON ----------
+            document.getElementById('referBtn')?.addEventListener('click', function() {
+                alert('📤 Share your referral link to earn 500 points per friend');
+            });
+
+            // ---------- COPY REFERRAL CODE ----------
+            document.getElementById('copyReferralCode')?.addEventListener('click', function() {
+                navigator.clipboard?.writeText('FRIEND500').then(() => {
+                    alert('Code FRIEND500 copied to clipboard!');
+                }).catch(() => alert('Press Ctrl+C to copy: FRIEND500'));
+            });
+
+            // ---------- CART ICON CLICK (increment) ----------
+            const cartIcon = document.querySelector('.bi-cart3');
+            if (cartIcon) {
+                cartIcon.addEventListener('click', function() {
+                    cartCount++;
+                    cartSpan.innerText = cartCount;
+                });
+            }
+
+            // ---------- NAV ITEM ACTIVE SIMULATION ----------
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navItems.forEach(n => n.classList.remove('active', 'text-emerald-600', 'font-medium'));
+                    this.classList.add('active', 'text-emerald-600', 'font-medium');
+                });
+            });
+
+            // initial points display
+            updatePointsDisplay();
+        })();
+    </script>
+</body>
+</html>

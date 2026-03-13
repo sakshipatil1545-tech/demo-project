@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · meal planner (vertical nav + working buttons)</title>
+    <!-- Tailwind + Bootstrap Icons + Inter font (same as dashboard) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        /* nav item styling (identical to dashboard) */
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        /* meal card hover */
+        .meal-card { transition: all 0.2s; }
+        .meal-card:hover { transform: translateY(-4px); box-shadow: 0 25px 30px -12px rgba(0,0,0,0.1); }
+        /* day tab active */
+        .day-tab.active { background-color: #059669; color: white; border-color: #059669; }
+        /* grocery list items */
+        .grocery-item { transition: background 0.15s; }
+        .grocery-item:hover { background-color: #f9fafb; }
+        .purchased { text-decoration: line-through; color: #9ca3af; }
+    </style>
+</head>
+<body>
+
+    <!-- flex container: vertical navbar + meal planner content -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR (identical to dashboard) ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <!-- logo -->
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+
+            <!-- user profile -->
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+
+            <!-- navigation links — MEAL PLANNER is active -->
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-speedometer2 text-lg"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-box-seam text-lg"></i>
+                    <span class="text-sm">Catalog</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-tag-fill text-lg"></i>
+                    <span class="text-sm">Hot Deals</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-card-checklist text-lg"></i>
+                    <span class="text-sm">Shopping List</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-geo-alt-fill text-lg"></i>
+                    <span class="text-sm">Store Locator</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-fire text-lg"></i>
+                    <span class="text-sm">Trending</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active">
+                    <i class="bi bi-calendar-week text-lg text-emerald-600"></i>
+                    <span class="text-sm font-medium">Meal Planner</span>
+                </a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600">
+                    <i class="bi bi-award-fill text-lg"></i>
+                    <span class="text-sm">Rewards</span>
+                </a>
+            </nav>
+
+            <!-- sidebar ad (consistent) -->
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-emerald-100 to-teal-100 p-4 rounded-2xl border border-emerald-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-emerald-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-emerald-800">meal prep special</p>
+                    <p class="text-sm font-medium text-emerald-900">free 7-day meal plan ebook</p>
+                    <button class="mt-3 bg-white text-emerald-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm hover:bg-emerald-50" id="sidebarMealBtn">download now</button>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · meal planner</p>
+        </aside>
+
+        <!-- ========== MAIN MEAL PLANNER CONTENT ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar with search and cart (matches dashboard) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800"><i class="bi bi-calendar-week mr-2 text-emerald-600"></i>meal planner</h2>
+                    <span class="bg-emerald-100 text-emerald-600 text-xs px-3 py-1 rounded-full" id="mealCount">5 meals planned</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Search recipes..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200" id="recipeSearch">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <i class="bi bi-cart3 text-gray-600 text-xl relative">
+                        <span class="absolute -top-2 -right-3 bg-rose-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" id="cartCount">0</span>
+                    </i>
+                </div>
+            </div>
+
+            <!-- ===== MEAL PLANNER HERO ADVERTISEMENT ===== -->
+            <div class="mb-8 bg-gradient-to-r from-emerald-600 to-teal-500 rounded-3xl shadow-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 text-white">
+                    <div class="mb-4 md:mb-0">
+                        <span class="bg-white/30 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold inline-block mb-3"><i class="bi bi-stars"></i> sponsored recipe kit</span>
+                        <h2 class="text-2xl md:text-4xl font-bold tracking-tight">5-day healthy meal prep</h2>
+                        <p class="text-emerald-50 max-w-md mt-2 text-lg">includes recipes + shopping list · $49.99</p>
+                        <div class="flex items-center gap-3 mt-4">
+                            <button class="bg-white text-emerald-700 px-4 py-2 rounded-full font-semibold text-sm hover:shadow-lg transition" id="heroMealBtn">get the kit</button>
+                            <span class="text-sm font-medium flex items-center gap-1"><i class="bi bi-clock-history"></i> limited spots</span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <i class="bi bi-basket text-8xl opacity-20 absolute -top-6 -right-6 hidden md:block"></i>
+                        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=300&h=200&fit=crop&auto=format" class="rounded-2xl shadow-2xl w-64 h-40 object-cover border-4 border-white/30" alt="meal prep">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DAY TABS (working filter) ===== -->
+            <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-gray-200 pb-2">
+                <span class="text-sm font-medium text-gray-500 mr-2">plan for:</span>
+                <button class="day-tab active bg-emerald-600 text-white px-4 py-2 rounded-full text-sm font-medium" data-day="mon">monday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="tue">tuesday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="wed">wednesday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="thu">thursday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="fri">friday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="sat">saturday</button>
+                <button class="day-tab bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50" data-day="sun">sunday</button>
+                <span class="ml-auto text-xs text-gray-400"><i class="bi bi-arrow-repeat"></i> click day to change meals</span>
+            </div>
+
+            <!-- ===== MEALS FOR SELECTED DAY (dynamic grid) ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8" id="mealsContainer">
+                <!-- meals will be injected by JavaScript -->
+            </div>
+
+            <!-- ===== GROCERY LIST FOR WEEK (with interactive checkboxes) ===== -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-gray-800 flex items-center gap-2"><i class="bi bi-bag-check text-emerald-600"></i> weekly grocery list (auto-generated)</h3>
+                    <div class="flex gap-2">
+                        <button class="bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-medium hover:bg-emerald-700 transition" id="addAllToCartBtn"><i class="bi bi-cart-plus"></i> add all to cart</button>
+                        <button class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-full text-xs font-medium hover:bg-gray-50" id="clearPurchasedBtn"><i class="bi bi-check2-all"></i> clear checked</button>
+                    </div>
+                </div>
+                <div class="divide-y divide-gray-100" id="groceryListContainer">
+                    <!-- grocery items will be injected -->
+                </div>
+                <div class="mt-4 text-xs text-gray-400 flex items-center gap-2">
+                    <i class="bi bi-info-circle"></i> check items as you shop · total estimated: <span id="groceryTotal">$42.85</span>
+                </div>
+            </div>
+
+            <!-- ===== RECIPE SUGGESTIONS / ADVERTISEMENT ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-xl border border-amber-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-lightbulb text-2xl text-amber-500"></i>
+                        <span class="text-sm font-medium text-gray-700">quick & easy dinners · <span class="text-amber-600">15 min recipes</span></span>
+                    </div>
+                    <button class="bg-amber-600 text-white text-xs px-4 py-2 rounded-full hover:bg-amber-700" id="quickMealsBtn">explore</button>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border border-purple-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-gem text-2xl text-purple-500"></i>
+                        <span class="text-sm font-medium text-gray-700">premium meal plans · <span class="text-purple-600">20% off first month</span></span>
+                    </div>
+                    <button class="bg-purple-600 text-white text-xs px-4 py-2 rounded-full hover:bg-purple-700" id="premiumPlanBtn">learn more</button>
+                </div>
+            </div>
+
+            <!-- ===== BOTTOM ADVERTISEMENT ===== -->
+            <div class="mt-6 bg-gradient-to-r from-indigo-100 to-sky-100 p-4 rounded-xl border border-indigo-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-megaphone-fill text-2xl text-indigo-500"></i>
+                    <span class="text-sm font-medium text-gray-700">sponsored: HelloFresh · get 10 free meals with code <span class="text-indigo-600 font-bold">GROCER10</span></span>
+                </div>
+                <span class="bg-indigo-600 text-white text-xs px-4 py-2 rounded-full cursor-pointer hover:bg-indigo-700" id="copyMealCode">copy code</span>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- MEAL DATA (by day) ----------
+            const mealsByDay = {
+                mon: [
+                    { id: 'm1', name: 'Breakfast: Avocado Toast', calories: 350, protein: '12g', prepTime: '10 min', image: 'bi-brightness-alt-high' },
+                    { id: 'm2', name: 'Lunch: Quinoa Salad', calories: 420, protein: '15g', prepTime: '15 min', image: 'bi-flower1' },
+                    { id: 'm3', name: 'Dinner: Grilled Salmon', calories: 580, protein: '35g', prepTime: '25 min', image: 'bi-fish' }
+                ],
+                tue: [
+                    { id: 't1', name: 'Breakfast: Greek Yogurt Bowl', calories: 280, protein: '18g', prepTime: '5 min', image: 'bi-cup' },
+                    { id: 't2', name: 'Lunch: Turkey Wrap', calories: 450, protein: '25g', prepTime: '10 min', image: 'bi-basket' },
+                    { id: 't3', name: 'Dinner: Veggie Stir-fry', calories: 390, protein: '14g', prepTime: '20 min', image: 'bi-carrot' }
+                ],
+                wed: [
+                    { id: 'w1', name: 'Breakfast: Smoothie Bowl', calories: 320, protein: '16g', prepTime: '8 min', image: 'bi-cup-straw' },
+                    { id: 'w2', name: 'Lunch: Lentil Soup', calories: 310, protein: '18g', prepTime: '15 min', image: 'bi-bowl-hot' },
+                    { id: 'w3', name: 'Dinner: Chicken Breast', calories: 520, protein: '42g', prepTime: '30 min', image: 'bi-egg-fried' }
+                ],
+                thu: [
+                    { id: 'th1', name: 'Breakfast: Oatmeal', calories: 250, protein: '8g', prepTime: '7 min', image: 'bi-cup' },
+                    { id: 'th2', name: 'Lunch: Caprese Salad', calories: 380, protein: '12g', prepTime: '10 min', image: 'bi-flower1' },
+                    { id: 'th3', name: 'Dinner: Beef Tacos', calories: 610, protein: '28g', prepTime: '20 min', image: 'bi-basket' }
+                ],
+                fri: [
+                    { id: 'f1', name: 'Breakfast: Scrambled Eggs', calories: 300, protein: '20g', prepTime: '8 min', image: 'bi-egg-fried' },
+                    { id: 'f2', name: 'Lunch: Tuna Sandwich', calories: 420, protein: '24g', prepTime: '8 min', image: 'bi-bread-slice' },
+                    { id: 'f3', name: 'Dinner: Pizza Night', calories: 720, protein: '26g', prepTime: '35 min', image: 'bi-pie-chart' }
+                ],
+                sat: [
+                    { id: 'sa1', name: 'Breakfast: Pancakes', calories: 480, protein: '10g', prepTime: '15 min', image: 'bi-cake' },
+                    { id: 'sa2', name: 'Lunch: Leftovers', calories: 400, protein: '18g', prepTime: '5 min', image: 'bi-arrow-repeat' },
+                    { id: 'sa3', name: 'Dinner: Steak & Potatoes', calories: 680, protein: '38g', prepTime: '30 min', image: 'bi-fish' }
+                ],
+                sun: [
+                    { id: 'su1', name: 'Breakfast: French Toast', calories: 520, protein: '12g', prepTime: '12 min', image: 'bi-cake' },
+                    { id: 'su2', name: 'Lunch: Caesar Salad', calories: 360, protein: '14g', prepTime: '10 min', image: 'bi-flower1' },
+                    { id: 'su3', name: 'Dinner: Roast Chicken', calories: 590, protein: '40g', prepTime: '45 min', image: 'bi-egg-fried' }
+                ]
+            };
+
+            // ---------- GROCERY LIST DATA (week's worth) ----------
+            let groceryItems = [
+                { id: 'g1', name: 'Avocados', quantity: 3, purchased: false, price: 2.99 },
+                { id: 'g2', name: 'Salmon fillet', quantity: 2, purchased: false, price: 8.99 },
+                { id: 'g3', name: 'Quinoa', quantity: 1, purchased: false, price: 4.99 },
+                { id: 'g4', name: 'Greek yogurt', quantity: 2, purchased: false, price: 5.49 },
+                { id: 'g5', name: 'Chicken breast', quantity: 3, purchased: false, price: 7.99 },
+                { id: 'g6', name: 'Spinach', quantity: 1, purchased: false, price: 3.49 },
+                { id: 'g7', name: 'Bell peppers', quantity: 4, purchased: true, price: 1.99 },
+                { id: 'g8', name: 'Tortillas', quantity: 1, purchased: false, price: 2.99 }
+            ];
+
+            // cart counter
+            let cartCount = 0;
+            const cartSpan = document.getElementById('cartCount');
+
+            // DOM elements
+            const mealsContainer = document.getElementById('mealsContainer');
+            const groceryListContainer = document.getElementById('groceryListContainer');
+            const groceryTotalSpan = document.getElementById('groceryTotal');
+            const mealCountSpan = document.getElementById('mealCount');
+            const dayTabs = document.querySelectorAll('.day-tab');
+            const recipeSearch = document.getElementById('recipeSearch');
+            const addAllToCartBtn = document.getElementById('addAllToCartBtn');
+            const clearPurchasedBtn = document.getElementById('clearPurchasedBtn');
+            const heroMealBtn = document.getElementById('heroMealBtn');
+            const sidebarMealBtn = document.getElementById('sidebarMealBtn');
+            const quickMealsBtn = document.getElementById('quickMealsBtn');
+            const premiumPlanBtn = document.getElementById('premiumPlanBtn');
+            const copyMealCode = document.getElementById('copyMealCode');
+
+            let currentDay = 'mon';
+
+            // ---------- RENDER MEALS FOR CURRENT DAY ----------
+            function renderMeals(day) {
+                const meals = mealsByDay[day] || mealsByDay.mon;
+                let html = '';
+                meals.forEach(meal => {
+                    html += `
+                        <div class="meal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                    <i class="bi ${meal.image} text-emerald-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">${meal.name}</h4>
+                                    <p class="text-xs text-gray-400">${meal.calories} cal · ${meal.protein} protein</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-2">
+                                <span><i class="bi bi-clock"></i> ${meal.prepTime}</span>
+                                <button class="text-emerald-600 hover:text-emerald-800 add-recipe-btn" data-meal="${meal.name}"><i class="bi bi-plus-circle"></i> add to list</button>
+                            </div>
+                            <!-- micro ad -->
+                            <div class="mt-2 text-[10px] bg-purple-50 text-purple-600 rounded px-2 py-1 flex items-center gap-1"><i class="bi bi-megaphone"></i> recipe sponsored</div>
+                        </div>
+                    `;
+                });
+                mealsContainer.innerHTML = html;
+                mealCountSpan.innerText = meals.length + ' meals planned';
+
+                // attach add recipe buttons
+                document.querySelectorAll('.add-recipe-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const mealName = this.dataset.meal;
+                        // add a dummy grocery item based on meal
+                        const newItem = {
+                            id: 'g' + Date.now(),
+                            name: `Ingredients for ${mealName}`,
+                            quantity: 1,
+                            purchased: false,
+                            price: 5.99
+                        };
+                        groceryItems.push(newItem);
+                        renderGroceryList();
+                        alert(`📝 Added ingredients for "${mealName}" to grocery list`);
+                    });
+                });
+            }
+
+            // ---------- RENDER GROCERY LIST ----------
+            function renderGroceryList() {
+                if (groceryItems.length === 0) {
+                    groceryListContainer.innerHTML = '<div class="py-6 text-center text-gray-400">grocery list is empty</div>';
+                    groceryTotalSpan.innerText = '$0.00';
+                    return;
+                }
+
+                let html = '';
+                let total = 0;
+                groceryItems.forEach(item => {
+                    total += item.price * item.quantity;
+                    const purchasedClass = item.purchased ? 'line-through text-gray-400' : '';
+                    html += `
+                        <div class="grocery-item flex items-center justify-between py-3" data-id="${item.id}">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" class="grocery-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" ${item.purchased ? 'checked' : ''}>
+                                <span class="text-sm ${purchasedClass}">${item.name} <span class="text-xs text-gray-400">x${item.quantity}</span></span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-medium">$${(item.price * item.quantity).toFixed(2)}</span>
+                                <button class="text-gray-400 hover:text-rose-600 remove-item"><i class="bi bi-x-circle"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+                groceryListContainer.innerHTML = html;
+                groceryTotalSpan.innerText = '$' + total.toFixed(2);
+
+                // attach checkbox events
+                document.querySelectorAll('.grocery-checkbox').forEach(cb => {
+                    cb.addEventListener('change', function(e) {
+                        const itemDiv = this.closest('.grocery-item');
+                        const id = itemDiv.dataset.id;
+                        const item = groceryItems.find(i => i.id === id);
+                        if (item) {
+                            item.purchased = this.checked;
+                            renderGroceryList();
+                        }
+                    });
+                });
+
+                // attach remove buttons
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const itemDiv = this.closest('.grocery-item');
+                        const id = itemDiv.dataset.id;
+                        groceryItems = groceryItems.filter(i => i.id !== id);
+                        renderGroceryList();
+                    });
+                });
+            }
+
+            // ---------- INITIAL RENDER ----------
+            renderMeals('mon');
+            renderGroceryList();
+
+            // ---------- DAY TAB CLICK HANDLERS ----------
+            dayTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // update active UI
+                    dayTabs.forEach(t => {
+                        t.classList.remove('active', 'bg-emerald-600', 'text-white');
+                        t.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                    });
+                    this.classList.add('active', 'bg-emerald-600', 'text-white');
+                    this.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+
+                    currentDay = this.dataset.day;
+                    renderMeals(currentDay);
+                });
+            });
+
+            // ---------- SEARCH RECIPES (filter meals) ----------
+            recipeSearch.addEventListener('input', function(e) {
+                const term = e.target.value.toLowerCase();
+                const meals = mealsByDay[currentDay] || mealsByDay.mon;
+                const filtered = meals.filter(m => m.name.toLowerCase().includes(term));
+                
+                if (filtered.length === 0) {
+                    mealsContainer.innerHTML = '<div class="col-span-3 text-center py-8 text-gray-400">no matching recipes</div>';
+                    mealCountSpan.innerText = '0 meals';
+                } else {
+                    let html = '';
+                    filtered.forEach(meal => {
+                        html += `
+                            <div class="meal-card bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                        <i class="bi ${meal.image} text-emerald-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">${meal.name}</h4>
+                                        <p class="text-xs text-gray-400">${meal.calories} cal · ${meal.protein} protein</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between text-xs text-gray-500 mt-2">
+                                    <span><i class="bi bi-clock"></i> ${meal.prepTime}</span>
+                                    <button class="text-emerald-600 hover:text-emerald-800 add-recipe-btn" data-meal="${meal.name}"><i class="bi bi-plus-circle"></i> add to list</button>
+                                </div>
+                                <div class="mt-2 text-[10px] bg-purple-50 text-purple-600 rounded px-2 py-1"><i class="bi bi-megaphone"></i> recipe sponsored</div>
+                            </div>
+                        `;
+                    });
+                    mealsContainer.innerHTML = html;
+                    mealCountSpan.innerText = filtered.length + ' meals';
+                    
+                    // reattach add recipe buttons
+                    document.querySelectorAll('.add-recipe-btn').forEach(btn => {
+                        btn.addEventListener('click', function(e) {
+                            const mealName = this.dataset.meal;
+                            const newItem = {
+                                id: 'g' + Date.now(),
+                                name: `Ingredients for ${mealName}`,
+                                quantity: 1,
+                                purchased: false,
+                                price: 5.99
+                            };
+                            groceryItems.push(newItem);
+                            renderGroceryList();
+                            alert(`📝 Added ingredients for "${mealName}" to grocery list`);
+                        });
+                    });
+                }
+            });
+
+            // ---------- ADD ALL TO CART BUTTON ----------
+            addAllToCartBtn.addEventListener('click', function() {
+                const unpurchased = groceryItems.filter(i => !i.purchased);
+                cartCount += unpurchased.length;
+                cartSpan.innerText = cartCount;
+                alert(`🛒 Added ${unpurchased.length} unpurchased items to cart (demo)`);
+            });
+
+            // ---------- CLEAR PURCHASED BUTTON ----------
+            clearPurchasedBtn.addEventListener('click', function() {
+                groceryItems = groceryItems.filter(i => !i.purchased);
+                renderGroceryList();
+            });
+
+            // ---------- HERO MEAL BUTTON ----------
+            heroMealBtn.addEventListener('click', function() {
+                alert('🍱 5-day meal kit added to cart (demo)');
+                cartCount += 5;
+                cartSpan.innerText = cartCount;
+            });
+
+            // ---------- SIDEBAR MEAL BUTTON ----------
+            sidebarMealBtn.addEventListener('click', function() {
+                alert('📥 Downloading free 7-day meal plan ebook (demo)');
+            });
+
+            // ---------- QUICK MEALS BUTTON ----------
+            quickMealsBtn.addEventListener('click', function() {
+                alert('⏱️ Showing quick & easy dinner recipes (15 min)');
+                recipeSearch.value = 'quick';
+                const event = new Event('input', { bubbles: true });
+                recipeSearch.dispatchEvent(event);
+            });
+
+            // ---------- PREMIUM PLAN BUTTON ----------
+            premiumPlanBtn.addEventListener('click', function() {
+                alert('✨ Premium meal plans: 20% off first month (demo)');
+            });
+
+            // ---------- COPY MEAL CODE ----------
+            copyMealCode.addEventListener('click', function() {
+                navigator.clipboard?.writeText('GROCER10').then(() => {
+                    alert('Code GROCER10 copied to clipboard!');
+                }).catch(() => alert('Press Ctrl+C to copy: GROCER10'));
+            });
+
+            // ---------- CART ICON CLICK (increment) ----------
+            const cartIcon = document.querySelector('.bi-cart3');
+            if (cartIcon) {
+                cartIcon.addEventListener('click', function() {
+                    cartCount++;
+                    cartSpan.innerText = cartCount;
+                });
+            }
+
+            // ---------- NAV ITEM ACTIVE SIMULATION ----------
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navItems.forEach(n => n.classList.remove('active', 'text-emerald-600', 'font-medium'));
+                    this.classList.add('active', 'text-emerald-600', 'font-medium');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

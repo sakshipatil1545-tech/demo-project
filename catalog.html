@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrocerEase · fully functional catalog</title>
+    <!-- Tailwind + Bootstrap Icons + Inter font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: #f5f7fa; }
+        .nav-item { transition: all 0.2s; border-radius: 12px; }
+        .nav-item:hover { background-color: #e6f7ed; transform: translateX(4px); }
+        .nav-item.active { background-color: #d1fae5; color: #047857; font-weight: 500; }
+        .product-card { transition: all 0.15s; }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02); }
+        .cat-pill.active { background: #047857; color: white; border-color: #047857; }
+        /* added to cart animation */
+        .btn-added { background-color: #34d399 !important; color: white !important; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- ========== VERTICAL NAVBAR ========== -->
+        <aside class="md:w-72 bg-white border-r border-gray-100 shadow-sm p-5 flex flex-col gap-6">
+            <div class="flex items-center gap-3 px-2 py-3">
+                <i class="bi bi-shop text-3xl text-emerald-700"></i>
+                <span class="text-xl font-semibold text-gray-800 tracking-tight">GrocerEase</span>
+            </div>
+            <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl">
+                <i class="bi bi-person-circle text-3xl text-emerald-600"></i>
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Anna Kowalski</p>
+                    <p class="text-xs text-gray-500">gold member ⭐</p>
+                </div>
+                <i class="bi bi-three-dots-vertical ml-auto text-gray-400"></i>
+            </div>
+            <nav class="flex flex-col gap-1.5 mt-2">
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-speedometer2 text-lg"></i><span class="text-sm">Dashboard</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-700 active"><i class="bi bi-box-seam text-lg text-emerald-600"></i><span class="text-sm font-medium">Catalog</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-tag-fill text-lg"></i><span class="text-sm">Hot Deals</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-card-checklist text-lg"></i><span class="text-sm">Shopping List</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-geo-alt-fill text-lg"></i><span class="text-sm">Store Locator</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-fire text-lg"></i><span class="text-sm">Trending</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-calendar-week text-lg"></i><span class="text-sm">Meal Planner</span></a>
+                <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-600"><i class="bi bi-award-fill text-lg"></i><span class="text-sm">Rewards</span></a>
+            </nav>
+            <div class="mt-auto pt-6">
+                <div class="bg-gradient-to-br from-emerald-100 to-teal-100 p-4 rounded-2xl border border-emerald-200 shadow-inner">
+                    <i class="bi bi-megaphone-fill text-emerald-700 block mb-2 text-xl"></i>
+                    <p class="text-xs font-semibold text-emerald-800">app exclusive</p>
+                    <p class="text-sm font-medium text-emerald-900">20% off your first pickup order</p>
+                    <button class="mt-3 bg-white text-emerald-700 text-xs px-3 py-1.5 rounded-full w-full shadow-sm">grab deal</button>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">© GrocerEase · 108 items</p>
+        </aside>
+
+        <!-- ========== MAIN CATALOG CONTENT ========== -->
+        <main class="flex-1 p-5 md:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- top bar with cart counter (dynamic) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-list text-2xl text-gray-500 md:hidden"></i>
+                    <h2 class="text-xl md:text-2xl font-semibold text-gray-800">Product catalog</h2>
+                    <span id="itemCountBadge" class="bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full">108 items</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64 hidden md:block">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="searchInput" placeholder="Search in catalog..." class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-2xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <i class="bi bi-bell-fill text-gray-400 text-xl"></i>
+                    <!-- cart icon with live counter -->
+                    <div class="relative">
+                        <i class="bi bi-cart3 text-gray-600 text-xl"></i>
+                        <span id="cartCounter" class="absolute -top-2 -right-3 bg-rose-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- category pills -->
+            <div class="mb-7 flex flex-wrap items-center gap-2" id="categoryContainer">
+                <span class="text-sm font-medium text-gray-500 mr-2">Categories:</span>
+                <button class="cat-pill active px-4 py-2 text-sm bg-emerald-600 text-white rounded-full shadow-sm" data-category="all">All</button>
+                <button class="cat-pill px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200" data-category="Fruits & Veg">Fruits & Veg</button>
+                <button class="cat-pill px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200" data-category="Dairy & Eggs">Dairy & Eggs</button>
+                <button class="cat-pill px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200" data-category="Bakery">Bakery</button>
+                <button class="cat-pill px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200" data-category="Beverages">Beverages</button>
+                <button class="cat-pill px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200" data-category="Snacks">Snacks</button>
+            </div>
+
+            <!-- ===== TOP AD BANNER with working shop now button ===== -->
+            <div class="mb-8 bg-gradient-to-r from-amber-400 to-orange-400 rounded-2xl shadow-md p-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-megaphone-fill text-3xl"></i>
+                    <div>
+                        <p class="font-semibold">🍎 fresh harvest · 20% off all organic fruit</p>
+                        <p class="text-sm text-white/90">Use code FRESH20 · ends saturday</p>
+                    </div>
+                </div>
+                <button id="shopNowBannerBtn" class="bg-white text-orange-600 px-5 py-2 rounded-full text-sm font-medium shadow-sm hover:shadow-lg transition">shop now</button>
+            </div>
+
+            <!-- catalog grid -->
+            <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- injected via js -->
+            </div>
+
+            <!-- pagination & ad -->
+            <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex gap-2 items-center">
+                    <span id="showingText" class="text-sm text-gray-500">1-12 of 108</span>
+                    <button id="prevPage" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-30" disabled>‹</button>
+                    <span id="pageIndicator" class="text-sm font-medium">Page 1</span>
+                    <button id="nextPage" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200">›</button>
+                </div>
+                <div class="bg-white border text-sm px-4 py-2 rounded-full shadow-sm flex items-center gap-2">
+                    <i class="bi bi-megaphone text-amber-500"></i> 
+                    <span>ad: free shipping over $45</span>
+                </div>
+            </div>
+
+            <div class="text-xs text-gray-400 flex justify-end items-center gap-2 mt-6">
+                <i class="bi bi-check-circle-fill text-emerald-300"></i> catalog page · all buttons functional
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- GENERATE 108 PRODUCTS ----------
+            const categories = ['Fruits & Veg', 'Dairy & Eggs', 'Bakery', 'Beverages', 'Snacks'];
+            const productNames = [
+                'Honeycrisp apples', 'Free range eggs', 'Almond milk', 'Organic strawberries', 'Sourdough loaf',
+                'Broccoli crowns', 'Greek yogurt', 'Olive oil', 'Banana bunch', 'Cheddar cheese',
+                'Whole chicken', 'Baby spinach', 'Rye bread', 'Orange juice', 'Potato chips',
+                'Avocado', 'Butter', 'Croissants', 'Iced tea', 'Granola bars',
+                'Blueberries', 'Mozzarella', 'Baguette', 'Sparkling water', 'Dark chocolate',
+                'Kale', 'Parmesan', 'Muffins', 'Cold brew', 'Trail mix',
+                'Grapes', 'Cottage cheese', 'Bagels', 'Lemonade', 'Popcorn',
+                'Pineapple', 'Whipping cream', 'Ciabatta', 'Energy drink', 'Pretzels',
+                'Mango', 'Feta cheese', 'Pita bread', 'Coconut water', 'Rice cakes',
+                'Peach', 'Sour cream', 'Brioche', 'Kombucha', 'Beef jerky',
+                'Plum', 'Cream cheese', 'Flatbread', 'Protein shake', 'Sunflower seeds',
+                'Raspberries', 'Yogurt drink', 'Donuts', 'Sports drink', 'Fruit snacks',
+                'Blackberries', 'Quark', 'Cinnamon roll', 'Apple cider', 'Cookies',
+                'Cherries', 'Buttermilk', 'Danish pastry', 'Ginger ale', 'Crackers',
+                'Watermelon', 'Egg white', 'Focaccia', 'Root beer', 'Pudding cup',
+                'Cantaloupe', 'Goat cheese', 'English muffin', 'Chai latte', 'Fruit leather',
+                'Kiwi', 'Mascarpone', 'Crumpet', 'Matcha', 'Licorice',
+                'Papaya', 'Ricotta', 'Waffles', 'Milk tea', 'Marshmallows',
+                'Lime', 'Cheddar block', 'Pancake mix', 'Hot chocolate', 'Gummy bears',
+                'Lemon', 'Provolone', 'Tortilla', 'Coffee beans', 'Hard candy'
+            ];
+            while (productNames.length < 108) productNames.push(productNames[productNames.length % 20] + ' (extra)');
+
+            function getRandomCategory() {
+                return categories[Math.floor(Math.random() * categories.length)];
+            }
+            function getRandomPrice(base = 3.5) {
+                return (base + Math.random() * 6).toFixed(2);
+            }
+            function getRandomRating() {
+                const stars = (3.5 + Math.random() * 1.5).toFixed(1);
+                const count = Math.floor(Math.random() * 200) + 10;
+                return { stars, count };
+            }
+
+            const allProducts = [];
+            for (let i = 0; i < 108; i++) {
+                const name = productNames[i % productNames.length] + (i >= productNames.length ? ' ' + Math.floor(i/productNames.length) : '');
+                const cat = getRandomCategory();
+                const price = getRandomPrice();
+                const rating = getRandomRating();
+                const hasAd = Math.random() > 0.7;
+                let adText = '';
+                if (hasAd) {
+                    const ads = ['BOGO free', 'limited stock', 'sponsored', 'new item', 'organic pick', 'buy 2 save', '⭐ featured'];
+                    adText = ads[Math.floor(Math.random() * ads.length)];
+                }
+                const iconNames = ['apple', 'egg-fried', 'cup-straw', 'basket2', 'bread-slice', 'flower1', 'cup', 'droplet', 'basket', 'cup-straw'];
+                const icon = iconNames[i % iconNames.length];
+                const colors = ['bg-emerald-50', 'bg-amber-50', 'bg-teal-50', 'bg-red-100', 'bg-yellow-50', 'bg-green-50', 'bg-indigo-50', 'bg-rose-50', 'bg-purple-50'];
+                const bgColor = colors[i % colors.length];
+                allProducts.push({
+                    id: i,
+                    name,
+                    category: cat,
+                    price: parseFloat(price),
+                    rating: rating.stars,
+                    reviewCount: rating.count,
+                    icon,
+                    bgColor,
+                    ad: adText,
+                });
+            }
+
+            // ---------- STATE ----------
+            let currentCategory = 'all';
+            let currentSearch = '';
+            let currentPage = 1;
+            let cartCount = 0;  // track items in cart
+            const itemsPerPage = 12;
+
+            // DOM elements
+            const gridEl = document.getElementById('catalogGrid');
+            const catPills = document.querySelectorAll('.cat-pill');
+            const searchInput = document.getElementById('searchInput');
+            const itemCountBadge = document.getElementById('itemCountBadge');
+            const showingText = document.getElementById('showingText');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const cartCounterSpan = document.getElementById('cartCounter');
+            const shopNowBanner = document.getElementById('shopNowBannerBtn');
+
+            // Update cart counter
+            function updateCartCounter() {
+                cartCounterSpan.innerText = cartCount;
+                // optional animation
+            }
+
+            // Add to cart function (called from product buttons)
+            function addToCart(productId) {
+                cartCount++;
+                updateCartCounter();
+                // optional: you could store product IDs, but we just increment
+                // show temporary feedback on button (handled in render)
+            }
+
+            // Filtered products
+            function getFilteredProducts() {
+                return allProducts.filter(p => {
+                    const catMatch = currentCategory === 'all' || p.category === currentCategory;
+                    const searchMatch = p.name.toLowerCase().includes(currentSearch.toLowerCase());
+                    return catMatch && searchMatch;
+                });
+            }
+
+            // Render catalog
+            function renderCatalog() {
+                const filtered = getFilteredProducts();
+                const totalItems = filtered.length;
+                const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+                if (currentPage > totalPages) currentPage = totalPages;
+                if (currentPage < 1) currentPage = 1;
+
+                const start = (currentPage - 1) * itemsPerPage;
+                const end = Math.min(start + itemsPerPage, totalItems);
+                const pageItems = filtered.slice(start, end);
+
+                itemCountBadge.innerText = totalItems + ' items';
+                showingText.innerText = `Showing ${start+1}-${end} of ${totalItems}`;
+                pageIndicator.innerText = `Page ${currentPage} of ${totalPages}`;
+
+                prevBtn.disabled = currentPage <= 1;
+                nextBtn.disabled = currentPage >= totalPages;
+
+                if (pageItems.length === 0) {
+                    gridEl.innerHTML = `<div class="col-span-full text-center py-16 text-gray-400 bg-white rounded-2xl border"><i class="bi bi-emoji-frown text-5xl"></i><p class="mt-2">No products match</p></div>`;
+                    return;
+                }
+
+                let html = '';
+                pageItems.forEach(p => {
+                    const fullStars = Math.floor(p.rating);
+                    const hasHalf = p.rating - fullStars >= 0.5;
+                    let starsHtml = '';
+                    for (let i=0; i<5; i++) {
+                        if (i < fullStars) starsHtml += '<i class="bi bi-star-fill text-xs text-yellow-400"></i>';
+                        else if (i === fullStars && hasHalf) starsHtml += '<i class="bi bi-star-half text-xs text-yellow-400"></i>';
+                        else starsHtml += '<i class="bi bi-star text-xs text-gray-300"></i>';
+                    }
+
+                    const adBadge = p.ad ? `<div class="mt-2 text-[10px] bg-purple-50 text-purple-600 rounded px-2 py-1 flex items-center gap-1"><i class="bi bi-megaphone"></i> ${p.ad}</div>` : '';
+
+                    // use a unique id for button
+                    const btnId = `addbtn-${p.id}`;
+                    // optional: disable if already added? we keep it simple, but we want each click to add
+                    // we'll use onclick inline (safer with dynamic)
+                    html += `
+                        <div class="product-card bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                            <div class="h-32 w-full ${p.bgColor} rounded-lg flex items-center justify-center mb-3">
+                                <i class="bi bi-${p.icon} text-5xl text-gray-600"></i>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">${p.name}</h4>
+                                    <p class="text-xs text-gray-400">${p.category}</p>
+                                </div>
+                                ${p.ad ? '<span class="bg-amber-100 text-amber-700 text-[10px] px-2 py-0.5 rounded-full">ad</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-1 mt-1">
+                                ${starsHtml}
+                                <span class="text-xs text-gray-400 ml-1">(${p.reviewCount})</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-lg font-bold text-gray-800">$${p.price.toFixed(2)}</span>
+                                <button class="add-to-cart-btn bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-sm hover:bg-emerald-100 transition" data-product-id="${p.id}"><i class="bi bi-cart-plus"></i> add</button>
+                            </div>
+                            ${adBadge}
+                        </div>
+                    `;
+                });
+                gridEl.innerHTML = html;
+
+                // attach event listeners to all "add to cart" buttons
+                document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const productId = this.dataset.productId;
+                        addToCart(productId);
+                        // optional visual feedback: change text temporarily
+                        const originalHtml = this.innerHTML;
+                        this.innerHTML = '<i class="bi bi-check-lg"></i> added';
+                        this.classList.add('btn-added');
+                        setTimeout(() => {
+                            this.innerHTML = originalHtml;
+                            this.classList.remove('btn-added');
+                        }, 600);
+                    });
+                });
+            }
+
+            // category click handler
+            catPills.forEach(pill => {
+                pill.addEventListener('click', function(e) {
+                    const category = this.dataset.category;
+                    catPills.forEach(p => {
+                        p.classList.remove('active', 'bg-emerald-600', 'text-white');
+                        p.classList.add('bg-gray-100', 'text-gray-700');
+                    });
+                    this.classList.add('active', 'bg-emerald-600', 'text-white');
+                    this.classList.remove('bg-gray-100', 'text-gray-700');
+                    
+                    currentCategory = category;
+                    currentPage = 1;
+                    renderCatalog();
+                });
+            });
+
+            // search handler
+            searchInput.addEventListener('input', function(e) {
+                currentSearch = e.target.value;
+                currentPage = 1;
+                renderCatalog();
+            });
+
+            // pagination buttons
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderCatalog();
+                }
+            });
+            nextBtn.addEventListener('click', () => {
+                const filtered = getFilteredProducts();
+                const totalPages = Math.ceil(filtered.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderCatalog();
+                }
+            });
+
+            // SHOP NOW button (top banner) functionality
+            shopNowBanner.addEventListener('click', function() {
+                // set category to 'Fruits & Veg' (since it's fresh harvest) and reset search
+                currentCategory = 'Fruits & Veg';
+                currentSearch = '';
+                currentPage = 1;
+                // update active pill
+                catPills.forEach(p => {
+                    p.classList.remove('active', 'bg-emerald-600', 'text-white');
+                    p.classList.add('bg-gray-100', 'text-gray-700');
+                });
+                // find Fruits & Veg pill and activate
+                catPills.forEach(p => {
+                    if (p.dataset.category === 'Fruits & Veg') {
+                        p.classList.add('active', 'bg-emerald-600', 'text-white');
+                        p.classList.remove('bg-gray-100', 'text-gray-700');
+                    }
+                });
+                renderCatalog();
+                // optional smooth scroll to grid
+                document.getElementById('catalogGrid').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // initial render
+            renderCatalog();
+            updateCartCounter();
+
+            // nav item active simulation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navItems.forEach(n => n.classList.remove('active', 'text-emerald-600', 'font-medium'));
+                    this.classList.add('active', 'text-emerald-600', 'font-medium');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
